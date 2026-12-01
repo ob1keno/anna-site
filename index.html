@@ -500,8 +500,8 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   <div class="bg"></div><div class="veil"></div>
   <div class="in wrap">
     <div class="kick">Питер и Ленобласть · веду праздники с 2019 года</div>
-    <h1>Праздники, где всё строится вокруг вас и ваших гостей</h1>
-    <p>Свадьбы, корпоративы, юбилеи и выездные регистрации в Питере. Пишу программу под вашу компанию, чтобы в зале было смешно, тепло и без дежурных тостов.</p>
+    <h1>Праздник для вас и ваших гостей</h1>
+    <p>С юмором, теплом, уютом и вниманием к каждому.</p>
     <div class="acts">
       <a class="btn btn-acc" href="#contact">Проверить свободную дату</a>
       <a class="btn btn-ghost" href="#services">Шесть форматов</a>
@@ -1154,12 +1154,14 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 
   // статичный режим для скриншотов: фиксируем счётчики
   if (new URLSearchParams(location.search).has('static')){
-    var statsFix = [].slice.call(document.querySelectorAll('.stats b')).map(function(b){ return b.textContent; });
-    var putBack = function(){
-      [].slice.call(document.querySelectorAll('.stats b')).forEach(function(b, i){ b.textContent = statsFix[i]; });
-    };
-    var iv = setInterval(putBack, 60);
-    setTimeout(function(){ putBack(); clearInterval(iv); }, 5000);
+    var bEls = [].slice.call(document.querySelectorAll('.stats b'));
+    var statsFix = bEls.map(function(b){ return b.textContent; });
+    bEls.forEach(function(b, i){
+      b.textContent = statsFix[i];
+      new MutationObserver(function(){
+        if (b.textContent !== statsFix[i]) b.textContent = statsFix[i];
+      }).observe(b, { childList: true, characterData: true, subtree: true });
+    });
   }
 
   // аккордеон меряет высоту до загрузки фото — пересчитываем
