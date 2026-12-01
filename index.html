@@ -401,17 +401,16 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 /* убранная подсказка «листайте» — она накладывается на счётчики */
 .scrollcue{display:none !important}
 
-/* ---- мобильный герой: больше воздуха, мелче счётчики ---- */
+/* ---- мобильный герой: фото не трогаем, разносим только текст ---- */
 @media (max-width:640px){
-  .hero{min-height:100vh;min-height:100svh}
-  .hero .in{padding:104px 22px 100px}
-  .hero .kick{line-height:1.55;margin-bottom:2px}
-  .hero h1{margin-top:20px;font-size:30px;line-height:1.12;letter-spacing:-.015em}
-  .hero p{margin-top:18px;font-size:14.5px;line-height:1.62;max-width:330px}
+  .hero .in{padding:100px 22px 26px}
+  .hero .kick{line-height:1.6;letter-spacing:.14em}
+  .hero h1{margin-top:32px;font-size:30px;line-height:1.14;letter-spacing:-.015em}
+  .hero p{margin-top:20px;font-size:14.5px;line-height:1.62;max-width:330px}
   .hero .acts{margin-top:26px;gap:10px}
   .hero .from{margin-top:12px;font-size:12px}
-  .stats{margin-top:36px}
-  .stats .in2{grid-template-columns:1fr 1fr;gap:20px 14px;padding:16px 0 0}
+  .stats{margin-top:30px}
+  .stats .in2{grid-template-columns:1fr 1fr;gap:18px 14px;padding:14px 0 8px}
   .stats b{font-size:17px;letter-spacing:-.01em}
   .stats span{margin-top:4px;font-size:8.5px;letter-spacing:.1em;line-height:1.4}
 }
