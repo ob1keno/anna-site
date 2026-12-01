@@ -403,20 +403,22 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 
 /* ---- мобильный герой: вертикальный кадр, чтобы лицо не упиралось в текст ---- */
 @media (max-width:640px){
-  .hero .bg{background-image:url('img/hero-anna-m.jpg');background-position:center 18%}
+  .hero .bg{background-image:url('img/hero-anna-m.jpg');background-position:88% 50%}
 }
-/* ---- мобильный герой: текст ---- */
+/* ---- мобильный герой: текст по центру ---- */
 @media (max-width:640px){
-  .hero .in{padding:100px 22px 26px}
+  .hero{min-height:100vh;min-height:100svh}
+  .hero .in{padding:64px 22px 92px;text-align:center}
   .hero .kick{line-height:1.6;letter-spacing:.14em}
-  .hero h1{margin-top:32px;font-size:30px;line-height:1.14;letter-spacing:-.015em}
-  .hero p{margin-top:20px;font-size:14.5px;line-height:1.62;max-width:330px}
-  .hero .acts{margin-top:26px;gap:10px}
-  .hero .from{margin-top:12px;font-size:12px}
-  .stats{margin-top:30px}
-  .stats .in2{grid-template-columns:1fr 1fr;gap:18px 14px;padding:14px 0 8px}
-  .stats b{font-size:17px;letter-spacing:-.01em}
-  .stats span{margin-top:4px;font-size:8.5px;letter-spacing:.1em;line-height:1.4}
+  .hero h1{margin-top:26px;font-size:29px;line-height:1.15;letter-spacing:-.015em}
+  .hero p{margin:16px auto 0;font-size:14px;line-height:1.6;max-width:320px}
+  .hero .acts{margin-top:20px;gap:8px;flex-direction:column;align-items:center}
+  .hero .acts .btn{width:238px;max-width:100%;padding:11px 12px;font-size:13px;border-radius:10px;min-height:0;line-height:1.2;justify-content:center;text-align:center;white-space:nowrap}
+  .hero .from{margin-top:10px;font-size:10.5px;text-align:center}
+  .stats{margin-top:22px}
+  .stats .in2{grid-template-columns:1fr 1fr;gap:13px 12px;padding:12px 0 4px;text-align:center}
+  .stats b{font-size:13.5px;letter-spacing:0}
+  .stats span{margin-top:3px;font-size:7px;letter-spacing:.08em;line-height:1.35}
 }
 
 /* ===== веер кадров ===== */
@@ -494,13 +496,18 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   .pgf--rev .pgf-slot{width:92px;height:132px;margin:-66px 0 0 -46px;transform:translate3d(calc(var(--x) * .42),var(--y),0) rotate(calc(var(--r) * .6))}
 }
 
+
+.panel{contain:layout paint}
+.list.is-anim .pgf-card{box-shadow:none}
+.list.is-anim .card,.list.is-anim .rc{box-shadow:none}
+.list.is-anim .thumb{opacity:0}
 </style>
 </head>
 <body>
 
 <header id="hdr">
   <div class="wrap hd">
-    <img src="img/logo.png" alt="Анна Змичеревская">
+    <img loading="lazy" decoding="async" width="300" height="45" src="img/logo.png" alt="Анна Змичеревская">
     <nav class="nav">
       <a href="#services">Услуги</a>
       <a href="#how">Как устроено</a>
@@ -518,7 +525,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   <div class="bg"></div><div class="veil"></div>
   <div class="in wrap">
     <div class="kick">Питер и Ленобласть · веду праздники с 2019 года</div>
-    <h1>Праздник для вас и ваших гостей</h1>
+    <h1>Праздник для вас<br>и ваших гостей</h1>
     <p>С юмором, теплом, уютом и вниманием к каждому.</p>
     <div class="acts">
       <a class="btn btn-acc" href="#contact">Проверить свободную дату</a>
@@ -540,10 +547,10 @@ form.sent .ok{animation:okIn .5s var(--ease)}
           <span class="price">от <b>45 000 ₽</b></span>
           <span class="pm" aria-hidden="true"></span>
         </button>
-        <span class="thumb" aria-hidden="true"><img src="img/corporate/corporate-02.jpg" alt=""></span>
+        <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="520" height="347" src="img/corporate/corporate-02.jpg" alt=""></span>
         <div class="panel" id="svc-01" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img src="img/corporate/corporate-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img src="img/corporate/corporate-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img src="img/corporate/corporate-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img src="img/corporate/corporate-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="347" src="img/corporate/corporate-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="347" src="img/corporate/corporate-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="346" height="520" src="img/corporate/corporate-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="370" src="img/corporate/corporate-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
             <div class="tx">
               <h3>Корпоратив, где шутят про вашу команду</h3>
               <p>Шутки про вашу команду и рабочие будни, живое общение в зале. Люди смеются, а в понедельник у всех есть что вспомнить и обсудить.</p>
@@ -565,10 +572,10 @@ form.sent .ok{animation:okIn .5s var(--ease)}
           <span class="price">от <b>60 000 ₽</b></span>
           <span class="pm" aria-hidden="true"></span>
         </button>
-        <span class="thumb" aria-hidden="true"><img src="img/wedding/wedding-02.jpg" alt=""></span>
+        <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""></span>
         <div class="panel" id="svc-02" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img src="img/wedding/wedding-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img src="img/wedding/wedding-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img src="img/wedding/wedding-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="390" src="img/wedding/wedding-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="293" height="520" src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/wedding/wedding-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
             <div class="tx">
               <h3>Свадьба, где вы просто отдыхаете</h3>
               <p>Знакомлю гостей между собой, держу весь вечер в руках и слежу за таймингом. Вам не нужно никого развлекать или контролировать — вы просто отдыхаете.</p>
@@ -590,10 +597,10 @@ form.sent .ok{animation:okIn .5s var(--ease)}
           <span class="price">от <b>25 000 ₽</b></span>
           <span class="pm" aria-hidden="true"></span>
         </button>
-        <span class="thumb" aria-hidden="true"><img src="img/wedding/wedding-04.jpg" alt=""></span>
+        <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="520" height="346" src="img/wedding/wedding-04.jpg" alt=""></span>
         <div class="panel" id="svc-03" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img src="img/wedding/wedding-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img src="img/wedding/wedding-05.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img src="img/wedding/wedding-06.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="293" height="520" src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/wedding/wedding-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/wedding/wedding-05.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/wedding/wedding-06.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
             <div class="tx">
               <h3>Регистрация, которую помнят дольше, чем банкет</h3>
               <p>Проведу выездную церемонию на природе, в музее или на террасе. Текст собираю из ваших личных историй — получается настолько по-настоящему, что плачут и смеются даже самые сдержанные гости.</p>
@@ -615,10 +622,10 @@ form.sent .ok{animation:okIn .5s var(--ease)}
           <span class="price">от <b>35 000 ₽</b></span>
           <span class="pm" aria-hidden="true"></span>
         </button>
-        <span class="thumb" aria-hidden="true"><img src="img/birthday/birthday-02.jpg" alt=""></span>
+        <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="520" height="372" src="img/birthday/birthday-02.jpg" alt=""></span>
         <div class="panel" id="svc-04" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img src="img/birthday/birthday-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img src="img/birthday/birthday-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img src="img/birthday/birthday-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img src="img/birthday/birthday-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/birthday/birthday-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="372" src="img/birthday/birthday-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="347" src="img/birthday/birthday-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="346" height="520" src="img/birthday/birthday-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
             <div class="tx">
               <h3>Вечер вокруг биографии именинника</h3>
               <p>Узнаю у близких главные истории про именинника и вплетаю их в сценарий. А ещё готовим видео с «ожившими» старыми фотографиями — этот момент обычно трогает до слёз даже больше, чем тосты.</p>
@@ -640,10 +647,10 @@ form.sent .ok{animation:okIn .5s var(--ease)}
           <span class="price">от <b>40 000 ₽</b></span>
           <span class="pm" aria-hidden="true"></span>
         </button>
-        <span class="thumb" aria-hidden="true"><img src="img/events/events-02.jpg" alt=""></span>
+        <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="347" height="520" src="img/events/events-02.jpg" alt=""></span>
         <div class="panel" id="svc-05" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img src="img/events/events-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img src="img/events/events-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img src="img/events/events-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img src="img/events/events-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="325" src="img/events/events-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="347" height="520" src="img/events/events-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="347" src="img/events/events-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="347" src="img/events/events-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
             <div class="tx">
               <h3>Открытие, где тайминг важнее декораций</h3>
               <p>Проведу открытие магазина, презентацию или благотворительный вечер. Умею провести официальную часть без канцелярской скуки, вовремя вывожу спикеров и не даю гостям заскучать в ожидании — при этом не сбиваясь ни на минуту от графика.</p>
@@ -665,10 +672,10 @@ form.sent .ok{animation:okIn .5s var(--ease)}
           <span class="price">от <b>5 500 ₽</b></span>
           <span class="pm" aria-hidden="true"></span>
         </button>
-        <span class="thumb" aria-hidden="true"><img src="img/newyear/newyear-01.jpg" alt=""></span>
+        <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="347" height="520" src="img/newyear/newyear-01.jpg" alt=""></span>
         <div class="panel" id="svc-06" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img src="img/newyear/newyear-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img src="img/newyear/newyear-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img src="img/newyear/newyear-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img src="img/newyear/newyear-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="347" height="520" src="img/newyear/newyear-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/newyear/newyear-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="347" height="520" src="img/newyear/newyear-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/newyear/newyear-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
             <div class="tx">
               <h3>Снегурочка без сценария из прошлого века</h3>
               <p>Выезд домой, в офис или на детский утренник. Я работаю Снегурочкой, Дед Мороз приезжает вместе со мной. Приходим за 15 минут до выхода, подарки берём на месте — вам не нужно прятать их у себя и переживать, что кто-то заметит.</p>
@@ -704,7 +711,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 <section class="blk" id="reviews" style="padding-top:0">
   <div class="wrap">
     <div class="shead"><h2>Отзывы</h2><div class="r">скриншоты из WhatsApp и Telegram</div></div>
-    <div class="revw"><div class="pgf pgf--rev" data-fan><div class="pgf-slot" style="--x:-250px;--y:12px;--r:8.0deg;--z:1"><div class="pgf-card"><img src="img/rev/review-05.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-150px;--y:7px;--r:4.8deg;--z:2"><div class="pgf-card"><img src="img/rev/review-06.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-50px;--y:2px;--r:1.6deg;--z:3"><div class="pgf-card"><img src="img/rev/review-07.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:50px;--y:2px;--r:-1.6deg;--z:4"><div class="pgf-card"><img src="img/rev/review-08.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:150px;--y:7px;--r:-4.8deg;--z:5"><div class="pgf-card"><img src="img/rev/review-09.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:250px;--y:12px;--r:-8.0deg;--z:6"><div class="pgf-card"><img src="img/rev/review-10.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div><div class="rtxt"><p>Скриншоты настоящих переписок: свадьбы, корпоративы, юбилеи. На превью видно начало сообщения — целиком отзыв открывается по клику.</p><div class="hint">Наведите или коснитесь — карточка увеличится · клик откроет отзыв</div><button class="allrev" type="button" data-allrev>Все 18 отзывов →</button></div></div>
+    <div class="revw"><div class="pgf pgf--rev" data-fan><div class="pgf-slot" style="--x:-250px;--y:12px;--r:8.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-05.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-150px;--y:7px;--r:4.8deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-06.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-50px;--y:2px;--r:1.6deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-07.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:50px;--y:2px;--r:-1.6deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-08.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:150px;--y:7px;--r:-4.8deg;--z:5"><div class="pgf-card"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-09.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:250px;--y:12px;--r:-8.0deg;--z:6"><div class="pgf-card"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-10.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div><div class="rtxt"><p>Скриншоты настоящих переписок: свадьбы, корпоративы, юбилеи. На превью видно начало сообщения — целиком отзыв открывается по клику.</p><div class="hint">Наведите или коснитесь — карточка увеличится · клик откроет отзыв</div><button class="allrev" type="button" data-allrev>Все 18 отзывов →</button></div></div>
   </section>
 
 <section class="blk" id="prices" style="padding-top:0">
@@ -1122,7 +1129,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 })();
 
 </script>
-<div class="revall" id="revall"><button class="cls" onclick="revallClose()">✕</button><h3>Все отзывы</h3><div class="sub2">Скриншоты переписок: свадьбы, корпоративы, юбилеи · клик открывает отзыв целиком</div><div class="grid"><img src="img/rev/review-05.jpg" alt="Отзыв"><img src="img/rev/review-06.jpg" alt="Отзыв"><img src="img/rev/review-07.jpg" alt="Отзыв"><img src="img/rev/review-08.jpg" alt="Отзыв"><img src="img/rev/review-09.jpg" alt="Отзыв"><img src="img/rev/review-10.jpg" alt="Отзыв"><img src="img/rev/review-11.jpg" alt="Отзыв"><img src="img/rev/review-12.jpg" alt="Отзыв"><img src="img/rev/review-13.jpg" alt="Отзыв"><img src="img/rev/review-14.jpg" alt="Отзыв"><img src="img/rev/review-15.jpg" alt="Отзыв"><img src="img/rev/review-16.jpg" alt="Отзыв"><img src="img/rev/review-17.jpg" alt="Отзыв"><img src="img/rev/review-18.jpg" alt="Отзыв"><img src="img/rev/review-19.jpg" alt="Отзыв"><img src="img/rev/review-20.jpg" alt="Отзыв"><img src="img/rev/review-21.jpg" alt="Отзыв"><img src="img/rev/review-22.jpg" alt="Отзыв"></div></div><div class="pglb" id="pglb"><button class="x" onclick="pglbClose()">✕</button>
+<div class="revall" id="revall"><button class="cls" onclick="revallClose()">✕</button><h3>Все отзывы</h3><div class="sub2">Скриншоты переписок: свадьбы, корпоративы, юбилеи · клик открывает отзыв целиком</div><div class="grid"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-05.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-06.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-07.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-08.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-09.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-10.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="271" src="img/rev/review-11.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="353" height="430" src="img/rev/review-12.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="147" src="img/rev/review-13.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="135" src="img/rev/review-14.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="262" src="img/rev/review-15.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-16.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="237" src="img/rev/review-17.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="256" height="430" src="img/rev/review-18.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="392" src="img/rev/review-19.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="383" height="430" src="img/rev/review-20.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-21.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-22.jpg" alt="Отзыв"></div></div><div class="pglb" id="pglb"><button class="x" onclick="pglbClose()">✕</button>
 <button class="pv" onclick="pglbStep(-1)">‹</button><img id="pglbImg" src="" alt="">
 <button class="nx" onclick="pglbStep(1)">›</button><div class="cap" id="pglbCap"></div></div>
 <script>
@@ -1213,6 +1220,19 @@ form.sent .ok{animation:okIn .5s var(--ease)}
     if (e.key === 'ArrowLeft') pglbStep(-1);
   });
   lb.addEventListener('click', function(e){ if (e.target === lb) close(); });
+})();
+</script>
+<script>
+(function(){
+  var list = document.getElementById('svcList');
+  if (!list) return;
+  var t = null;
+  list.addEventListener('click', function(e){
+    if (!e.target.closest('.bar')) return;
+    list.classList.add('is-anim');
+    clearTimeout(t);
+    t = setTimeout(function(){ list.classList.remove('is-anim'); }, 460);
+  }, true);
 })();
 </script>
 </body>
