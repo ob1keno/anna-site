@@ -401,6 +401,21 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 /* убранная подсказка «листайте» — она накладывается на счётчики */
 .scrollcue{display:none !important}
 
+/* ---- мобильный герой: больше воздуха, мелче счётчики ---- */
+@media (max-width:640px){
+  .hero{min-height:100vh;min-height:100svh}
+  .hero .in{padding:104px 22px 84px}
+  .hero .kick{line-height:1.55;margin-bottom:2px}
+  .hero h1{margin-top:20px;font-size:30px;line-height:1.12;letter-spacing:-.015em}
+  .hero p{margin-top:18px;font-size:14.5px;line-height:1.62;max-width:330px}
+  .hero .acts{margin-top:26px;gap:10px}
+  .hero .from{margin-top:12px;font-size:12px}
+  .stats{margin-top:36px}
+  .stats .in2{grid-template-columns:1fr 1fr;gap:20px 14px;padding:16px 0 0}
+  .stats b{font-size:17px;letter-spacing:-.01em}
+  .stats span{margin-top:4px;font-size:8.5px;letter-spacing:.1em;line-height:1.4}
+}
+
 /* ===== веер кадров ===== */
 .pgf{position:relative;width:430px;height:240px;flex:0 0 430px;perspective:900px}
 .pgf-slot{position:absolute;left:50%;top:50%;width:158px;height:206px;margin:-103px 0 0 -79px;z-index:var(--z,1);
