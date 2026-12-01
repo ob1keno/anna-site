@@ -49,7 +49,7 @@ header.scrolled{background:rgba(14,13,12,.86);backdrop-filter:blur(14px);border-
 
 /* hero */
 .hero{position:relative;min-height:760px;display:flex;align-items:flex-end;overflow:hidden;padding-bottom:0}
-.hero .bg{position:absolute;inset:0;background:url('img/photo_2026-01-15_12-39-20-3.jpg') center 32%/cover no-repeat;transform:scale(1.02)}
+.hero .bg{position:absolute;inset:0;background:url('img/hero-anna.jpg') center 32%/cover no-repeat;transform:scale(1.02)}
 .hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,8,.86) 0%,rgba(10,9,8,.45) 42%,rgba(10,9,8,.94) 100%)}
 .hero .in{position:relative;width:100%;padding:170px 40px 46px}
 .kick{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);text-shadow:0 1px 16px rgba(0,0,0,.7)}
@@ -401,7 +401,11 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 /* убранная подсказка «листайте» — она накладывается на счётчики */
 .scrollcue{display:none !important}
 
-/* ---- мобильный герой: фото не трогаем, разносим только текст ---- */
+/* ---- мобильный герой: вертикальный кадр, чтобы лицо не упиралось в текст ---- */
+@media (max-width:640px){
+  .hero .bg{background-image:url('img/hero-anna-m.jpg');background-position:center 18%}
+}
+/* ---- мобильный герой: текст ---- */
 @media (max-width:640px){
   .hero .in{padding:100px 22px 26px}
   .hero .kick{line-height:1.6;letter-spacing:.14em}
