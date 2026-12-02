@@ -475,6 +475,20 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   .revall .grid{grid-template-columns:repeat(3,1fr);gap:8px}
 }
 
+
+/* карточка с видео в веере */
+.pgf-card--video{background:#000}
+.pgf-vid{width:100%;height:100%;object-fit:cover;display:block}
+.pgf-play{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;
+  background:rgba(228,179,155,.94);box-shadow:0 8px 22px rgba(0,0,0,.45);pointer-events:none;
+  display:flex;align-items:center;justify-content:center;z-index:2}
+.pgf-play:after{content:"";display:block;margin-left:3px;border-style:solid;border-width:7px 0 7px 12px;
+  border-color:transparent transparent transparent #1a1614}
+.pgf-tag{position:absolute;left:8px;top:8px;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(14,13,12,.8);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 7px;color:#F4EEE8;z-index:2}
+.pglb.is-video .pv,.pglb.is-video .nx{display:none}
+#pglbVid{height:84vh;max-height:84vh;width:auto;max-width:82vw;aspect-ratio:9/16;object-fit:contain;border-radius:10px;box-shadow:0 40px 90px rgba(0,0,0,.7);background:#000}
+
 /* лайтбокс */
 .pglb{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(6,6,5,.92);
   backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
@@ -578,7 +592,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
         <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""></span>
         <div class="panel" id="svc-02" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="390" src="img/wedding/wedding-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="293" height="520" src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="346" src="img/wedding/wedding-04.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="390" src="img/wedding/wedding-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="293" height="520" src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card pgf-card--video"><video class="pgf-vid" src="img/video/preview.mp4" poster="img/video/poster.jpg" muted loop playsinline preload="none"></video><span class="pgf-play" aria-hidden="true"></span><span class="pgf-tag">видео · 29 сек</span><span class="pgf-src" hidden>img/video/full.mp4</span></div></div></div>
             <div class="tx">
               <h3>Свадьба, где вы просто отдыхаете</h3>
               <p>Знакомлю гостей между собой, держу весь вечер в руках и слежу за таймингом. Вам не нужно никого развлекать или контролировать — вы просто отдыхаете.</p>
@@ -1133,17 +1147,27 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 
 </script>
 <div class="revall" id="revall"><button class="cls" onclick="revallClose()">✕</button><h3>Все отзывы</h3><div class="sub2">Скриншоты переписок: свадьбы, корпоративы, юбилеи · клик открывает отзыв целиком</div><div class="grid"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-05.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-06.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-07.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-08.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-09.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-10.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="271" src="img/rev/review-11.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="353" height="430" src="img/rev/review-12.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="147" src="img/rev/review-13.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="135" src="img/rev/review-14.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="262" src="img/rev/review-15.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-16.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="237" src="img/rev/review-17.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="256" height="430" src="img/rev/review-18.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="430" height="392" src="img/rev/review-19.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="383" height="430" src="img/rev/review-20.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-21.jpg" alt="Отзыв"><img loading="lazy" decoding="async" width="194" height="430" src="img/rev/review-22.jpg" alt="Отзыв"></div></div><div class="pglb" id="pglb"><button class="x" onclick="pglbClose()">✕</button>
-<button class="pv" onclick="pglbStep(-1)">‹</button><img id="pglbImg" src="" alt="">
+<button class="pv" onclick="pglbStep(-1)">‹</button><img id="pglbImg" src="" alt=""><video id="pglbVid" controls playsinline preload="metadata" poster="img/video/poster.jpg" hidden></video>
 <button class="nx" onclick="pglbStep(1)">›</button><div class="cap" id="pglbCap"></div></div>
 <script>
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fans = [].slice.call(document.querySelectorAll('[data-fan]'));
   var lb = document.getElementById('pglb'), lbImg = document.getElementById('pglbImg');
+  var lbVid = document.getElementById('pglbVid');
   var list = [], cur = 0;
+  function openVideo(src){
+    lbImg.hidden = true; lbVid.hidden = false;
+    lbVid.src = src; lbVid.currentTime = 0;
+    var pr = lbVid.play(); if (pr && pr.catch) pr.catch(function(){});
+    document.getElementById('pglbCap').textContent = 'видео';
+    lb.classList.add('on'); lb.classList.add('is-video');
+  }
   function paint(){ document.getElementById('pglbCap').textContent = (cur + 1) + ' / ' + list.length; }
   function openList(arr, i){
-    list = arr; cur = i; lbImg.src = list[cur]; paint(); lb.classList.add('on');
+    if (lbVid){ lbVid.pause(); lbVid.hidden = true; lbVid.removeAttribute('src'); }
+    lbImg.hidden = false;
+    list = arr; cur = i; lbImg.src = list[cur]; paint(); lb.classList.add('on'); lb.classList.remove('is-video');
   }
   var allWrapEarly = document.getElementById('revall');
   var allImgsEarly = allWrapEarly ? [].slice.call(allWrapEarly.querySelectorAll('.grid img')).map(function(im){ return im.getAttribute('src'); }) : [];
@@ -1151,7 +1175,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
     if (fan && fan.classList.contains('pgf--rev') && allImgsEarly.length){ openList(allImgsEarly, i); return; }
     openList(cards.map(function(c){ return c.querySelector('img').src; }), i);
   }
-  function close(){ lb.classList.remove('on'); }
+  function close(){ lb.classList.remove('on'); if (lbVid) lbVid.pause(); }
   window.pglbClose = close;
   window.pglbStep = function(d){ cur = (cur + d + list.length) % list.length; lbImg.src = list[cur]; paint(); };
 
@@ -1159,7 +1183,11 @@ form.sent .ok{animation:okIn .5s var(--ease)}
     var slots = [].slice.call(fan.querySelectorAll('.pgf-slot'));
     var cards = slots.map(function(s){ return s.querySelector('.pgf-card'); });
     slots.forEach(function(slot, i){
-      slot.addEventListener('click', function(){ openFan(fan, cards, i); });
+      slot.addEventListener('click', function(){
+        var v = slot.querySelector('.pgf-src');
+        if (v){ openVideo(v.textContent); return; }
+        openFan(fan, cards, i);
+      });
       slot.setAttribute('role','button'); slot.setAttribute('tabindex','0');
       slot.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); slot.click(); } });
     });
@@ -1190,6 +1218,28 @@ form.sent .ok{animation:okIn .5s var(--ease)}
         if (b.textContent !== statsFix[i]) b.textContent = statsFix[i];
       }).observe(b, { childList: true, characterData: true, subtree: true });
     });
+  }
+
+  // превью-видео: играет в открытой панели и в зоне видимости
+  var vids = [].slice.call(document.querySelectorAll('.pgf-vid'));
+  function syncVids(){
+    vids.forEach(function(v){
+      var r = v.getBoundingClientRect();
+      var row = v.closest('.row');
+      var inView = r.top < window.innerHeight * 0.9 && r.bottom > 0;
+      var open = !row || row.classList.contains('is-open');
+      if (inView && open){
+        if (v.preload !== 'auto'){ v.preload = 'auto'; }
+        if (v.paused){ var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); }
+      } else if (!v.paused){ v.pause(); }
+    });
+  }
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && vids.length){
+    window.addEventListener('scroll', function(){ requestAnimationFrame(syncVids); }, {passive:true});
+    document.querySelectorAll('.row .bar').forEach(function(b){
+      b.addEventListener('click', function(){ setTimeout(syncVids, 420); });
+    });
+    setTimeout(syncVids, 600);
   }
 
   // аккордеон меряет высоту до загрузки фото — пересчитываем
