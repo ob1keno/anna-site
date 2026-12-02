@@ -592,7 +592,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
         <span class="thumb" aria-hidden="true"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""></span>
         <div class="panel" id="svc-02" role="region">
           <div class="inner">
-            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="390" src="img/wedding/wedding-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="293" height="520" src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card pgf-card--video"><video class="pgf-vid" src="img/video/preview.mp4" poster="img/video/poster.jpg" muted loop playsinline preload="none"></video><span class="pgf-play" aria-hidden="true"></span><span class="pgf-tag">видео · 29 сек</span><span class="pgf-src" hidden>img/video/full.mp4</span></div></div></div>
+            <div class="pgf" data-fan><div class="pgf-slot" style="--x:-147px;--y:11px;--r:7.0deg;--z:1"><div class="pgf-card"><img loading="lazy" decoding="async" width="520" height="390" src="img/wedding/wedding-01.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:-49px;--y:4px;--r:2.3deg;--z:2"><div class="pgf-card"><img loading="lazy" decoding="async" width="346" height="520" src="img/wedding/wedding-02.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:49px;--y:4px;--r:-2.3deg;--z:3"><div class="pgf-card"><img loading="lazy" decoding="async" width="293" height="520" src="img/wedding/wedding-03.jpg" alt=""><span class="pgf-zoom" aria-hidden="true">⤢</span></div></div><div class="pgf-slot" style="--x:147px;--y:11px;--r:-7.0deg;--z:4"><div class="pgf-card pgf-card--video"><video class="pgf-vid" src="img/video/preview.mp4" poster="img/video/poster.jpg" muted loop playsinline preload="none"></video><span class="pgf-play" aria-hidden="true"></span><span class="pgf-tag">видео · 29 сек</span><span class="pgf-src" data-src="img/video/full.mp4" hidden></span></div></div></div>
             <div class="tx">
               <h3>Свадьба, где вы просто отдыхаете</h3>
               <p>Знакомлю гостей между собой, держу весь вечер в руках и слежу за таймингом. Вам не нужно никого развлекать или контролировать — вы просто отдыхаете.</p>
@@ -1185,7 +1185,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
     slots.forEach(function(slot, i){
       slot.addEventListener('click', function(){
         var v = slot.querySelector('.pgf-src');
-        if (v){ openVideo(v.textContent); return; }
+        if (v){ openVideo(v.getAttribute('data-src') || v.textContent); return; }
         openFan(fan, cards, i);
       });
       slot.setAttribute('role','button'); slot.setAttribute('tabindex','0');
