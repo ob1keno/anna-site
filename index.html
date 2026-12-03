@@ -1288,5 +1288,106 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   }, true);
 })();
 </script>
+<style>
+.op{position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:none;background:transparent}
+.op.done{display:none !important}
+
+/* ---------- плёнка ---------- */
+.op1-band{position:absolute;left:0;width:100%;height:50.45%;
+  background:linear-gradient(180deg,#080706 0%,#100e0c 55%,#191512 100%);
+  box-shadow:inset 0 0 140px rgba(0,0,0,.92)}
+.op1-band--top{top:0;border-bottom:1px solid rgba(228,179,155,.30);
+  animation:op1Top .62s 1.02s cubic-bezier(.66,0,.2,1) forwards}
+.op1-band--bot{bottom:0;border-top:1px solid rgba(228,179,155,.30);
+  animation:op1Bot .62s 1.02s cubic-bezier(.66,0,.2,1) forwards}
+@keyframes op1Top{to{transform:translateY(-101%)}}
+@keyframes op1Bot{to{transform:translateY(101%)}}
+
+.op1-perf{position:absolute;left:0;right:0;height:62px;opacity:.92;
+  background-image:url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='34' height='62'>\
+<rect x='4' y='7' width='26' height='19' rx='4' fill='%23000' stroke='%23ffffff' stroke-opacity='0.28'/>\
+<rect x='4' y='36' width='26' height='19' rx='4' fill='%23000' stroke='%23ffffff' stroke-opacity='0.18'/>\
+</svg>");
+  background-repeat:repeat-x;background-size:34px 62px}
+.op1-perf--bottom{bottom:0}
+.op1-band--bot .op1-perf{top:0}
+
+/* ---------- хлопушка ---------- */
+.op1-clap{position:absolute;left:50%;top:50%;width:340px;height:250px;margin:-125px 0 0 -170px;
+  opacity:0;filter:drop-shadow(0 26px 50px rgba(0,0,0,.6));
+  animation:op1ClapIn .26s .1s ease forwards, op1ClapOut .26s 1.32s ease forwards}
+@keyframes op1ClapIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes op1ClapOut{to{opacity:0}}
+
+.op1-str{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#E4B39B 0 15px,#171310 15px 30px)}
+
+.op1-stick{position:absolute;left:10px;right:10px;top:6px;height:44px;border-radius:6px;overflow:hidden;
+  border:1px solid rgba(228,179,155,.34);transform-origin:0% 100%;transform:rotate(-21deg);
+  animation:op1Snap .30s .92s cubic-bezier(.55,-.35,.3,1.45) forwards}
+@keyframes op1Snap{to{transform:rotate(0deg)}}
+
+.op1-slate{position:absolute;left:10px;right:10px;top:62px;bottom:6px;border-radius:7px;overflow:hidden;
+  border:1px solid rgba(228,179,155,.32);background:#141110;display:flex;flex-direction:column}
+.op1-hd{position:relative;height:22px;flex:0 0 22px}
+.op1-name{font:italic 400 25px/1.2 Georgia,serif;color:#F7F2EC;padding:12px 16px 0}
+.op1-role{font:400 10.5px/1 "Segoe UI",Arial;letter-spacing:2.4px;color:#9A908A;padding:8px 16px 0}
+.op1-row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;
+  padding:10px 16px 12px;border-top:1px solid rgba(255,255,255,.08)}
+#op1take{font:400 15px/1 Consolas,monospace;letter-spacing:3px;color:#E4B39B}
+.op1-row span{font:400 11px/1 "Segoe UI",Arial;color:#6b625c}
+
+.op1-flash{position:absolute;inset:0;background:#fff;opacity:0;
+  animation:op1Flash .26s 1.24s ease-out forwards}
+@keyframes op1Flash{0%{opacity:0}22%{opacity:.13}100%{opacity:0}}
+
+@media (max-width:640px){
+  .op1-clap{width:272px;height:200px;margin:-100px 0 0 -136px}
+  .op1-name{font-size:20px;padding:10px 13px 0}
+  .op1-role{font-size:9px;padding:6px 13px 0}
+  .op1-row{padding:8px 13px 10px}
+  #op1take{font-size:13px}
+  .op1-perf{height:46px;background-size:26px 46px}
+  .op1-stick{height:36px;top:4px}
+  .op1-slate{top:52px}
+}
+</style>
+
+<div class="op op1" id="op">
+  <div class="op1-band op1-band--top"><div class="op1-perf op1-perf--bottom"></div></div>
+  <div class="op1-band op1-band--bot"><div class="op1-perf"></div></div>
+
+  <div class="op1-clap">
+    <div class="op1-stick"><span class="op1-str"></span></div>
+    <div class="op1-slate">
+      <div class="op1-hd"><span class="op1-str"></span></div>
+      <div class="op1-name">Анна Змичеревская</div>
+      <div class="op1-role">ВЕДУЩАЯ ПРАЗДНИКОВ</div>
+      <div class="op1-row"><b id="op1take">ДУБЛЬ 03</b><span>СПб · ЛО</span></div>
+    </div>
+  </div>
+
+  <div class="op1-flash"></div>
+</div>
+
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var op = document.getElementById('op');
+  var seen = false;
+  try { seen = sessionStorage.getItem('op-seen') === '1'; } catch(e){}
+  if ((seen && !q.has('replay')) || window.matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('skip')){
+    op.classList.add('done'); return;
+  }
+  try { sessionStorage.setItem('op-seen','1'); } catch(e){}
+
+  var take = document.getElementById('op1take');
+  setTimeout(function(){ take.textContent = 'ДУБЛЬ 02'; }, 300);
+  setTimeout(function(){ take.textContent = 'ДУБЛЬ 01'; }, 610);
+
+  setTimeout(function(){ op.classList.add('done'); }, 1750);
+})();
+</script>
+
 </body>
 </html>
