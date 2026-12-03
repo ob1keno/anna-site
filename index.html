@@ -1289,17 +1289,19 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 })();
 </script>
 <style>
+/* ================= заставка: хлопушка -> плёнка (умная) ================= */
+html.op-on{overflow:hidden}
 .op{position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:none;background:transparent}
 .op.done{display:none !important}
 
-/* ---------- плёнка ---------- */
+/* лента */
 .op1-band{position:absolute;left:0;width:100%;height:50.45%;
   background:linear-gradient(180deg,#080706 0%,#100e0c 55%,#191512 100%);
   box-shadow:inset 0 0 140px rgba(0,0,0,.92)}
-.op1-band--top{top:0;border-bottom:1px solid rgba(228,179,155,.30);
-  animation:op1Top .62s 1.02s cubic-bezier(.66,0,.2,1) forwards}
-.op1-band--bot{bottom:0;border-top:1px solid rgba(228,179,155,.30);
-  animation:op1Bot .62s 1.02s cubic-bezier(.66,0,.2,1) forwards}
+.op1-band--top{top:0;border-bottom:1px solid rgba(228,179,155,.30)}
+.op1-band--bot{bottom:0;border-top:1px solid rgba(228,179,155,.30)}
+.op1-go .op1-band--top{animation:op1Top .62s .12s cubic-bezier(.66,0,.2,1) forwards}
+.op1-go .op1-band--bot{animation:op1Bot .62s .12s cubic-bezier(.66,0,.2,1) forwards}
 @keyframes op1Top{to{transform:translateY(-101%)}}
 @keyframes op1Bot{to{transform:translateY(101%)}}
 
@@ -1313,18 +1315,20 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 .op1-perf--bottom{bottom:0}
 .op1-band--bot .op1-perf{top:0}
 
-/* ---------- хлопушка ---------- */
+/* хлопушка */
 .op1-clap{position:absolute;left:50%;top:50%;width:340px;height:250px;margin:-125px 0 0 -170px;
-  opacity:0;filter:drop-shadow(0 26px 50px rgba(0,0,0,.6));
-  animation:op1ClapIn .26s .1s ease forwards, op1ClapOut .26s 1.32s ease forwards}
+  filter:drop-shadow(0 26px 50px rgba(0,0,0,.6));animation:op1ClapIn .3s ease}
+@media (prefers-reduced-motion:no-preference){
+  .op1-clap{animation:op1ClapIn .3s ease}
+}
 @keyframes op1ClapIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.op1-go .op1-clap{animation:op1ClapOut .26s .44s ease forwards}
 @keyframes op1ClapOut{to{opacity:0}}
 
 .op1-str{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#E4B39B 0 15px,#171310 15px 30px)}
-
 .op1-stick{position:absolute;left:10px;right:10px;top:6px;height:44px;border-radius:6px;overflow:hidden;
-  border:1px solid rgba(228,179,155,.34);transform-origin:0% 100%;transform:rotate(-21deg);
-  animation:op1Snap .30s .92s cubic-bezier(.55,-.35,.3,1.45) forwards}
+  border:1px solid rgba(228,179,155,.34);transform-origin:0% 100%;transform:rotate(-21deg)}
+.op1-go .op1-stick{animation:op1Snap .30s cubic-bezier(.55,-.35,.3,1.45) forwards}
 @keyframes op1Snap{to{transform:rotate(0deg)}}
 
 .op1-slate{position:absolute;left:10px;right:10px;top:62px;bottom:6px;border-radius:7px;overflow:hidden;
@@ -1337,8 +1341,13 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 #op1take{font:400 15px/1 Consolas,monospace;letter-spacing:3px;color:#E4B39B}
 .op1-row span{font:400 11px/1 "Segoe UI",Arial;color:#6b625c}
 
-.op1-flash{position:absolute;inset:0;background:#fff;opacity:0;
-  animation:op1Flash .26s 1.24s ease-out forwards}
+/* прогресс загрузки */
+.op1-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.07)}
+.op1-bar i{display:block;height:100%;width:0;background:#E4B39B;box-shadow:0 0 12px rgba(228,179,155,.7);
+  transition:width .45s ease}
+
+.op1-flash{position:absolute;inset:0;background:#fff;opacity:0}
+.op1-go:not(.op1-light) .op1-flash{animation:op1Flash .26s .34s ease-out forwards}
 @keyframes op1Flash{0%{opacity:0}22%{opacity:.13}100%{opacity:0}}
 
 @media (max-width:640px){
@@ -1353,6 +1362,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 }
 </style>
 
+<noscript><style>.op{display:none !important}</style></noscript>
 <div class="op op1" id="op">
   <div class="op1-band op1-band--top"><div class="op1-perf op1-perf--bottom"></div></div>
   <div class="op1-band op1-band--bot"><div class="op1-perf"></div></div>
@@ -1367,6 +1377,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
     </div>
   </div>
 
+  <div class="op1-bar"><i id="op1bar"></i></div>
   <div class="op1-flash"></div>
 </div>
 
@@ -1374,20 +1385,89 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 (function(){
   var q = new URLSearchParams(location.search);
   var op = document.getElementById('op');
+  var take = document.getElementById('op1take');
+  var bar = document.getElementById('op1bar');
   var seen = false;
   try { seen = sessionStorage.getItem('op-seen') === '1'; } catch(e){}
-  if ((seen && !q.has('replay')) || window.matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('skip')){
-    op.classList.add('done'); return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function finish(){
+    op.classList.add('done');
+    document.documentElement.classList.remove('op-on');
   }
+  if ((seen && !q.has('replay')) || reduce || q.has('skip')){ finish(); return; }
   try { sessionStorage.setItem('op-seen','1'); } catch(e){}
+  document.documentElement.classList.add('op-on');
 
-  var take = document.getElementById('op1take');
-  setTimeout(function(){ take.textContent = 'ДУБЛЬ 02'; }, 300);
-  setTimeout(function(){ take.textContent = 'ДУБЛЬ 01'; }, 610);
+  /* скорость связи */
+  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+  var slow = q.has('slow') || c.saveData === true ||
+             /(^|-)2g$/.test(c.effectiveType || '') || c.effectiveType === '3g';
+  var MIN = slow ? 600 : 900;      /* раньше не открываем */
+  var MAX = slow ? 2200 : 4200;    /* дольше не держим */
+  if (slow) op.classList.add('op1-light');
 
-  setTimeout(function(){ op.classList.add('done'); }, 1750);
+  var t0 = now(), fired = false;
+  var got = { hero:false, fonts:false };
+  var LABELS = ['ДУБЛЬ 03','ДУБЛЬ 02','ДУБЛЬ 01'];
+  var level = 0, lastLabel = now(), pending = null;
+
+  /* плавный шаг отсчёта, не чаще чем раз в 240 мс */
+  function setLevel(n){
+    if (n <= level) return;
+    level = n;
+    var wait = Math.max(0, 240 - (now() - lastLabel));
+    clearTimeout(pending);
+    pending = setTimeout(function(){
+      take.textContent = LABELS[level];
+      lastLabel = now();
+    }, wait);
+    bar.style.width = (level / 2 * 100) + '%';
+  }
+
+  function mark(k){
+    if (got[k]) return;
+    got[k] = true;
+    var n = (got.hero ? 1 : 0) + (got.fonts ? 1 : 0);
+    setLevel(n);
+    if (n === 2) schedule();
+  }
+  function schedule(){
+    var left = MIN - (now() - t0);
+    if (left > 0) setTimeout(go, left); else go();
+  }
+  function go(){
+    if (fired) return; fired = true;
+    take.textContent = LABELS[2];
+    bar.style.width = '100%';
+    op.classList.add('op1-go');
+    setTimeout(finish, 1050);
+  }
+
+  /* шрифты */
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(function(){ mark('fonts'); }).catch(function(){ mark('fonts'); });
+  } else { mark('fonts'); }
+
+  /* картинка героя */
+  (function(){
+    var bg = document.querySelector('.hero .bg');
+    var css = bg ? getComputedStyle(bg).backgroundImage : '';
+    var m = css && css.match(/url\(["']?(.*?)["']?\)/);
+    if (!m || !m[1]){ mark('hero'); return; }
+    var img = new Image();
+    var done = function(){ mark('hero'); };
+    img.onload = done; img.onerror = done;
+    img.src = m[1];
+    if (img.complete){ done(); return; }
+    if (img.decode){ img.decode().then(done).catch(done); }
+  })();
+
+  /* страховки: не держим дольше MAX и никогда не застреваем */
+  setTimeout(function(){ mark('hero'); mark('fonts'); }, MAX);
+  setTimeout(finish, 8000);
 })();
 </script>
-
 </body>
 </html>
