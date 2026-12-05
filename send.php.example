@@ -16,8 +16,8 @@
  */
 
 // ============================ НАСТРОЙКИ ============================
-$TG_TOKEN  = 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER';    // 1234567890:AAH...
-$TG_CHAT   = 'ВСТАВЬТЕ_CHAT_ID';               // например 123456789
+$TG_TOKEN  = 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER';    // 1234567890:AAH... (получить у @BotFather)
+$TG_CHATS  = ['1090827943', '247169314'];     // кому присылать заявки (можно несколько)
 $LIMIT_PER_HOUR = 5;                           // сколько заявок с одного IP в час
 
 /**
@@ -109,7 +109,7 @@ if ($MAIL_ON && $MAIL_TO !== '') {
 }
 
 // --- Telegram (основной канал) ---
-$tgOk = false;
+$tgSent = 0;
 if ($TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
     if ($TG_MINIMAL) {
         $text = "🎬 Новая заявка с сайта\n\n"
@@ -128,16 +128,25 @@ if ($TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
               . "✅ Согласие получено, IP {$ip}";
     }
 
-    $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/sendMessage');
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => ['chat_id' => $TG_CHAT, 'text' => $text, 'disable_web_page_preview' => true],
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 8,
-    ]);
-    $res = curl_exec($ch);
-    curl_close($ch);
-    $tgOk = $res !== false && (json_decode((string)$res, true)['ok'] ?? false) === true;
+    foreach ($TG_CHATS as $chat) {
+        $chat = trim((string)$chat);
+        if ($chat === '' || !preg_match('/^-?\d+$/', $chat)) {
+            continue;
+        }
+        $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/sendMessage');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => ['chat_id' => $chat, 'text' => $text, 'disable_web_page_preview' => true],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+        ]);
+        $res = curl_exec($ch);
+        curl_close($ch);
+        $data = json_decode((string)$res, true);
+        if (is_array($data) && !empty($data['ok'])) {
+            $tgSent++;
+        }
+    }
 }
 
-out($mailOk || $tgOk);
+out($mailOk || $tgSent > 0);
