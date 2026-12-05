@@ -1522,18 +1522,32 @@ html.op-on{overflow:hidden}
     });
 
     fetch(ep, { method: 'POST', body: body, headers: { 'X-Requested-With': 'fetch' } })
-      .then(function(r){ return r.json().catch(function(){ return { ok: r.ok }; }); })
+      .then(function(r){
+        return r.json().catch(function(){ return { ok: false }; }).then(function(j){
+          j = (j && typeof j === 'object') ? j : { ok: false };
+          j._status = r.status;
+          return j;
+        });
+      })
       .then(function(res){
         if (res && res.ok){
           f.classList.add('is-sent');
           f.classList.remove('is-err');
           btn.textContent = 'Отправлено';
-          f.querySelectorAll('input, select').forEach(function(i){ if (i.type !== 'hidden') i.value = (i.type === 'checkbox') ? '' : ''; });
-        } else {
-          throw new Error('fail');
+          f.querySelectorAll('input, select').forEach(function(i){ if (i.type !== 'hidden') i.value = ''; });
+          return;
         }
+        var e = new Error('fail'); e.status = res ? res._status : 0; throw e;
       })
-      .catch(function(){
+      .catch(function(err){
+        var box = f.querySelector('.err');
+        if (box){
+          if (err && err.status === 429){
+            box.innerHTML = 'Слишком много заявок с этого адреса. Попробуйте через час или позвоните: <a href="tel:+79117383439">+7 (911) 738-34-39</a>.';
+          } else {
+            box.innerHTML = 'Не получилось отправить. Позвоните: <a href="tel:+79117383439">+7 (911) 738-34-39</a> или напишите в <a href="https://t.me/Anna_bellezza">Telegram</a>.';
+          }
+        }
         f.classList.add('is-err');
         btn.disabled = false;
         btn.textContent = was;
