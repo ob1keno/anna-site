@@ -16,18 +16,23 @@
  */
 
 // ============================ НАСТРОЙКИ ============================
-$MAIL_TO   = 'zayavka@anna-event.ru';          // почта, куда падают заявки
-$MAIL_FROM = 'zayavka@anna-event.ru';          // отправитель (должен быть ящиком на домене)
 $TG_TOKEN  = 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER';    // 1234567890:AAH...
 $TG_CHAT   = 'ВСТАВЬТЕ_CHAT_ID';               // например 123456789
-$TG_ON     = true;                             // false — отключить Telegram
 $LIMIT_PER_HOUR = 5;                           // сколько заявок с одного IP в час
 
 /**
+ * Почта отключена: заявки приходят только в Telegram.
+ * Если когда-нибудь захотите дублировать на e-mail — поставьте true
+ * и заполните два адреса ниже.
+ */
+$MAIL_ON   = false;
+$MAIL_TO   = '';
+$MAIL_FROM = '';
+
+/**
  * $TG_MINIMAL = true — в Telegram уходит только «обезличенная» заявка:
- * формат, дата и пометка «смотри почту». Имя и телефон остаются только
- * в письме. Это снижает риск по 152-ФЗ: персональные данные не уходят
- * за границу, а уведомление о заявке вы всё равно получаете сразу.
+ * формат, дата и пометка «контакты в переписке». Это снижает риск
+ * по 152-ФЗ, но тогда имя и телефон вы не увидите вовсе.
  */
 $TG_MINIMAL = false;
 // ===================================================================
@@ -82,33 +87,36 @@ if (count($hits) >= $LIMIT_PER_HOUR) out(false, 429);
 $hits[] = $now;
 @file_put_contents($limitFile, json_encode($hits), LOCK_EX);
 
-// --- письмо ---
+// --- письмо (по умолчанию выключено) ---
 $when = date('d.m.Y H:i');
-$body = "Новая заявка с сайта anna-event.ru\n\n"
-      . "Имя: {$name}\n"
-      . "Телефон / Telegram: {$phone}\n"
-      . "Дата мероприятия: " . ($date !== '' ? $date : 'не указана') . "\n"
-      . "Формат: " . ($format !== '' ? $format : 'не указан') . "\n"
-      . "Комментарий: " . ($comment !== '' ? $comment : '—') . "\n\n"
-      . "Согласие на обработку ПДн: " . ($consent ? 'да' : 'нет') . "\n"
-      . "Дата и время: {$when}\n"
-      . "IP: {$ip}\n";
+$mailOk = false;
+if ($MAIL_ON && $MAIL_TO !== '') {
+    $body = "Новая заявка с сайта anna-event.ru\n\n"
+          . "Имя: {$name}\n"
+          . "Телефон / Telegram: {$phone}\n"
+          . "Дата мероприятия: " . ($date !== '' ? $date : 'не указана') . "\n"
+          . "Формат: " . ($format !== '' ? $format : 'не указан') . "\n"
+          . "Комментарий: " . ($comment !== '' ? $comment : '—') . "\n\n"
+          . "Согласие на обработку ПДн: " . ($consent ? 'да' : 'нет') . "\n"
+          . "Дата и время: {$when}\n"
+          . "IP: {$ip}\n";
 
-$headers = "From: =?UTF-8?B?" . base64_encode('Сайт anna-event.ru') . "?= <{$MAIL_FROM}>\r\n"
-         . "Reply-To: {$MAIL_FROM}\r\n"
-         . "Content-Type: text/plain; charset=UTF-8\r\n"
-         . "MIME-Version: 1.0\r\n";
-$mailOk = @mail($MAIL_TO, '=?UTF-8?B?' . base64_encode('Заявка: ' . $name) . '?=', $body, $headers);
+    $headers = "From: =?UTF-8?B?" . base64_encode('Сайт anna-event.ru') . "?= <{$MAIL_FROM}>\r\n"
+             . "Reply-To: {$MAIL_FROM}\r\n"
+             . "Content-Type: text/plain; charset=UTF-8\r\n"
+             . "MIME-Version: 1.0\r\n";
+    $mailOk = @mail($MAIL_TO, '=?UTF-8?B?' . base64_encode('Заявка: ' . $name) . '?=', $body, $headers);
+}
 
-// --- Telegram ---
+// --- Telegram (основной канал) ---
 $tgOk = false;
-if ($TG_ON && $TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
+if ($TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
     if ($TG_MINIMAL) {
         $text = "🎬 Новая заявка с сайта\n\n"
               . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
               . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
               . "\n🕐 {$when}\n"
-              . "Контакты — в письме на почте.";
+              . "Данные оставлены на сайте, свяжитесь по ним при необходимости.";
     } else {
         $text = "🎉 Новая заявка с сайта\n\n"
               . "👤 {$name}\n"
@@ -116,7 +124,8 @@ if ($TG_ON && $TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === fals
               . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
               . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
               . ($comment !== '' ? "💬 {$comment}\n" : '')
-              . "\n🕐 {$when}";
+              . "\n🕐 {$when}\n"
+              . "✅ Согласие получено, IP {$ip}";
     }
 
     $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/sendMessage');
