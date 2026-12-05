@@ -22,6 +22,14 @@ $TG_TOKEN  = 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER';    // 1234567890:AAH.
 $TG_CHAT   = 'ВСТАВЬТЕ_CHAT_ID';               // например 123456789
 $TG_ON     = true;                             // false — отключить Telegram
 $LIMIT_PER_HOUR = 5;                           // сколько заявок с одного IP в час
+
+/**
+ * $TG_MINIMAL = true — в Telegram уходит только «обезличенная» заявка:
+ * формат, дата и пометка «смотри почту». Имя и телефон остаются только
+ * в письме. Это снижает риск по 152-ФЗ: персональные данные не уходят
+ * за границу, а уведомление о заявке вы всё равно получаете сразу.
+ */
+$TG_MINIMAL = false;
 // ===================================================================
 
 header('Content-Type: application/json; charset=utf-8');
@@ -95,13 +103,21 @@ $mailOk = @mail($MAIL_TO, '=?UTF-8?B?' . base64_encode('Заявка: ' . $name)
 // --- Telegram ---
 $tgOk = false;
 if ($TG_ON && $TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
-    $text = "🎉 Новая заявка с сайта\n\n"
-          . "👤 {$name}\n"
-          . "📞 {$phone}\n"
-          . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
-          . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
-          . ($comment !== '' ? "💬 {$comment}\n" : '')
-          . "\n🕐 {$when}";
+    if ($TG_MINIMAL) {
+        $text = "🎬 Новая заявка с сайта\n\n"
+              . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
+              . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
+              . "\n🕐 {$when}\n"
+              . "Контакты — в письме на почте.";
+    } else {
+        $text = "🎉 Новая заявка с сайта\n\n"
+              . "👤 {$name}\n"
+              . "📞 {$phone}\n"
+              . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
+              . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
+              . ($comment !== '' ? "💬 {$comment}\n" : '')
+              . "\n🕐 {$when}";
+    }
 
     $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/sendMessage');
     curl_setopt_array($ch, [
