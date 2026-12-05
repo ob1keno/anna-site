@@ -1,40 +1,36 @@
 <?php
 /**
  * Обработчик заявки с сайта anna-event.ru/site/
- *
- * Куда приходит заявка:
- *   1) на почту (MAIL_TO)
- *   2) в Telegram (TELEGRAM_TOKEN + TELEGRAM_CHAT)
+ * Заявка приходит в Telegram (одному или нескольким получателям).
+ * Почта отключена.
  *
  * УСТАНОВКА
- *   1. Скопируйте этот файл в send.php (без слова .example)
- *   2. Впишите свои значения в блоке «НАСТРОЙКИ» ниже
- *   3. Залейте send.php в папку site/ на хостинге (рядом с index.html)
- *
- * Токен бота не храните в git и не выкладывайте в GitHub Pages —
- * файл .php работает только на PHP-хостинге, там он и должен лежать.
+ *   1. Впишите токен бота в $TG_TOKEN
+ *   2. Укажите получателей в $TG_CHATS
+ *   3. Залейте файл в папку site/ на хостинге
  */
 
 // ============================ НАСТРОЙКИ ============================
-$TG_TOKEN  = 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER';    // 1234567890:AAH... (получить у @BotFather)
-$TG_CHATS  = ['1090827943', '247169314'];     // кому присылать заявки (можно несколько)
-$LIMIT_PER_HOUR = 20;                           // сколько заявок с одного IP в час
+$TG_TOKEN  = 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER';    // получить у @BotFather
+$TG_CHATS  = ['1090827943', '247169314'];     // кому присылать (можно один или несколько)
+$LIMIT_PER_HOUR = 20;                          // сколько заявок с одного IP в час
 
 /**
- * Почта отключена: заявки приходят только в Telegram.
- * Если когда-нибудь захотите дублировать на e-mail — поставьте true
- * и заполните два адреса ниже.
+ * Почта отключена: заявки идут только в Telegram.
+ * Захотите дублировать на e-mail — поставьте true и заполните адреса.
  */
 $MAIL_ON   = false;
 $MAIL_TO   = '';
 $MAIL_FROM = '';
 
 /**
- * $TG_MINIMAL = true — в Telegram уходит только «обезличенная» заявка:
- * формат, дата и пометка «контакты в переписке». Это снижает риск
- * по 152-ФЗ, но тогда имя и телефон вы не увидите вовсе.
+ * $TG_MINIMAL = true — в Telegram уходит только формат и дата,
+ * без имени и телефона (мягче по 152-ФЗ, но связаться сложнее).
  */
 $TG_MINIMAL = false;
+
+/** Ключ для диагностики: POST с полем diag=... покажет состояние токена. */
+$DIAG_KEY  = 'diag-7f3a91c4';
 // ===================================================================
 
 header('Content-Type: application/json; charset=utf-8');
@@ -46,12 +42,70 @@ function out($ok, $code = 200, array $extra = []) {
     exit;
 }
 
+/** Отправка одного сообщения в Telegram. Возвращает массив с результатом. */
+function tgSend($token, $chat, $text) {
+    if (!function_exists('curl_init')) {
+        return ['chat' => $chat, 'ok' => false, 'http' => 0, 'desc' => 'curl недоступен'];
+    }
+    $ch = curl_init('https://api.telegram.org/bot' . $token . '/sendMessage');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => [
+            'chat_id' => $chat,
+            'text' => $text,
+            'disable_web_page_preview' => true,
+        ],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 10,
+    ]);
+    $res = curl_exec($ch);
+    $curlErr = curl_error($ch);
+    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $data = json_decode((string)$res, true);
+    $ok = is_array($data) && !empty($data['ok']);
+    return [
+        'chat' => $chat,
+        'ok' => $ok,
+        'http' => $http,
+        'code' => is_array($data) ? ($data['error_code'] ?? null) : null,
+        'desc' => $ok ? null : (is_array($data) ? ($data['description'] ?? null) : ($curlErr !== '' ? $curlErr : substr((string)$res, 0, 200))),
+    ];
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(false, 405);
 
-// --- ловушка для ботов: поле hp скрыто и должно быть пустым ---
+// --- диагностика: обходит проверки и лимит ---
+if (($_POST['diag'] ?? '') === $DIAG_KEY) {
+    $d = [
+        'php' => PHP_VERSION,
+        'curl' => function_exists('curl_init'),
+        'openssl' => extension_loaded('openssl'),
+        'token_len' => strlen($TG_TOKEN),
+        'token_format' => (bool)preg_match('/^\d{5,}:[A-Za-z0-9_-]{20,}$/', $TG_TOKEN),
+        'chats' => $TG_CHATS,
+    ];
+    if (function_exists('curl_init') && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
+        $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/getMe');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        $r = curl_exec($ch);
+        $d['getme_http'] = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $d['getme_err'] = curl_error($ch);
+        $d['getme_body'] = substr((string)$r, 0, 300);
+        curl_close($ch);
+
+        $probe = trim((string)($_POST['chat'] ?? ''));
+        if ($probe !== '' && preg_match('/^-?\d+$/', $probe)) {
+            $d['send_to'] = tgSend($TG_TOKEN, $probe, "Проверка связи с сайтом.\nЕсли вы видите это сообщение — форма настроена верно.");
+        }
+    }
+    out(true, 200, ['diag' => $d]);
+}
+
+// --- ловушка для ботов ---
 if (!empty($_POST['hp'])) out(false, 400);
 
-// --- слишком быстрая отправка (бот) ---
+// --- слишком быстрая отправка ---
 $t = filter_input(INPUT_POST, 't', FILTER_VALIDATE_INT);
 if ($t && (time() * 1000 - $t) < 1500) out(false, 400);
 
@@ -73,29 +127,6 @@ if (mb_strlen($name) < 2) out(false, 422);
 if (strlen(preg_replace('/\D/', '', $phone)) < 10) out(false, 422);
 if (!$consent) out(false, 422);
 
-// --- диагностика (запрос с ключом обходит лимит и показывает, что видит Telegram) ---
-$DIAG_KEY = 'diag-7f3a91c4';
-if (($_POST['diag'] ?? '') === $DIAG_KEY) {
-    $d = [
-        'php' => PHP_VERSION,
-        'curl' => function_exists('curl_init'),
-        'openssl' => extension_loaded('openssl'),
-        'token_len' => strlen($TG_TOKEN),
-        'token_format' => (bool)preg_match('/^\d{5,}:[A-Za-z0-9_-]{20,}$/', $TG_TOKEN),
-        'chats' => $TG_CHATS,
-    ];
-    if (function_exists('curl_init')) {
-        $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/getMe');
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
-        $r = curl_exec($ch);
-        $d['getme_http'] = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $d['getme_err'] = curl_error($ch);
-        $d['getme_body'] = substr((string)$r, 0, 300);
-        curl_close($ch);
-    }
-    out(true, 200, ['diag' => $d]);
-}
-
 // --- лимит по IP ---
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 $limitFile = sys_get_temp_dir() . '/lead_' . md5($ip) . '.json';
@@ -110,7 +141,7 @@ if (count($hits) >= $LIMIT_PER_HOUR) out(false, 429);
 $hits[] = $now;
 @file_put_contents($limitFile, json_encode($hits), LOCK_EX);
 
-// --- письмо (по умолчанию выключено) ---
+// --- письмо (выключено по умолчанию) ---
 $when = date('d.m.Y H:i');
 $mailOk = false;
 if ($MAIL_ON && $MAIL_TO !== '') {
@@ -131,59 +162,38 @@ if ($MAIL_ON && $MAIL_TO !== '') {
     $mailOk = @mail($MAIL_TO, '=?UTF-8?B?' . base64_encode('Заявка: ' . $name) . '?=', $body, $headers);
 }
 
-// --- Telegram (основной канал) ---
-$tgSent = 0;
-$tgErrors = [];
-if ($TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
-    if ($TG_MINIMAL) {
-        $text = "🎬 Новая заявка с сайта\n\n"
-              . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
-              . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
-              . "\n🕐 {$when}\n"
-              . "Данные оставлены на сайте, свяжитесь по ним при необходимости.";
-    } else {
-        $text = "🎉 Новая заявка с сайта\n\n"
-              . "👤 {$name}\n"
-              . "📞 {$phone}\n"
-              . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
-              . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
-              . ($comment !== '' ? "💬 {$comment}\n" : '')
-              . "\n🕐 {$when}\n"
-              . "✅ Согласие получено, IP {$ip}";
-    }
+// --- текст для Telegram ---
+if ($TG_MINIMAL) {
+    $text = "🎬 Новая заявка с сайта\n\n"
+          . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
+          . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
+          . "\n🕐 {$when}";
+} else {
+    $text = "🎉 Новая заявка с сайта\n\n"
+          . "👤 {$name}\n"
+          . "📞 {$phone}\n"
+          . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
+          . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
+          . ($comment !== '' ? "💬 {$comment}\n" : '')
+          . "\n🕐 {$when}\n"
+          . "✅ Согласие получено, IP {$ip}";
+}
 
+// --- отправка получателям ---
+$sent = [];
+$failed = [];
+if (strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
     foreach ($TG_CHATS as $chat) {
         $chat = trim((string)$chat);
-        if ($chat === '' || !preg_match('/^-?\d+$/', $chat)) {
-            continue;
-        }
-        $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/sendMessage');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => ['chat_id' => $chat, 'text' => $text, 'disable_web_page_preview' => true],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 8,
-        ]);
-        $res = curl_exec($ch);
-        $curlErr = curl_error($ch);
-        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        $data = json_decode((string)$res, true);
-        if (is_array($data) && !empty($data['ok'])) {
-            $tgSent++;
-        } else {
-            $tgErrors[] = [
-                'chat' => $chat,
-                'http' => $httpCode,
-                'curl' => $curlErr !== '' ? $curlErr : null,
-                'code' => is_array($data) ? ($data['error_code'] ?? null) : null,
-                'desc' => is_array($data) ? ($data['description'] ?? null) : substr((string)$res, 0, 200),
-            ];
-        }
+        if ($chat === '' || !preg_match('/^-?\d+$/', $chat)) continue;
+        $r = tgSend($TG_TOKEN, $chat, $text);
+        if ($r['ok']) $sent[] = $chat;
+        else $failed[] = $r;
     }
 }
 
-if ($tgSent === 0 && !$mailOk) {
-    out(false, 200, ['tg' => $tgErrors]);
-}
-out(true);
+$result = ['tg_sent' => $sent];
+if ($failed) $result['tg_failed'] = $failed;
+
+if (!$sent && !$mailOk) out(false, 200, $result);
+out(true, 200, $result);
