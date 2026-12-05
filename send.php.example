@@ -93,13 +93,17 @@ if (($_POST['diag'] ?? '') === $DIAG_KEY) {
         $d['getme_err'] = curl_error($ch);
         $d['getme_body'] = substr((string)$r, 0, 300);
         curl_close($ch);
-
-        $probe = trim((string)($_POST['chat'] ?? ''));
-        if ($probe !== '' && preg_match('/^-?\d+$/', $probe)) {
-            $d['send_to'] = tgSend($TG_TOKEN, $probe, "Проверка связи с сайтом.\nЕсли вы видите это сообщение — форма настроена верно.");
-        }
     }
     out(true, 200, ['diag' => $d]);
+}
+
+// --- защита от использования формы с чужих сайтов ---
+$origin  = $_SERVER['HTTP_ORIGIN'] ?? '';
+$referer = $_SERVER['HTTP_REFERER'] ?? '';
+$originOk  = ($origin === ''  || preg_match('#^https?://(www\.)?anna-event\.ru(:\d+)?$#i', $origin));
+$refererOk = ($referer === '' || preg_match('#^https?://(www\.)?anna-event\.ru(/|$)#i', $referer));
+if (!$originOk || !$refererOk) {
+    out(false, 403);
 }
 
 // --- ловушка для ботов ---
@@ -138,6 +142,18 @@ if (is_file($limitFile)) {
     $hits = array_values(array_filter($hits, function ($ts) use ($now) { return $ts > $now - 3600; }));
 }
 if (count($hits) >= $LIMIT_PER_HOUR) out(false, 429);
+
+$globalFile = sys_get_temp_dir() . '/lead_global.json';
+$gh = [];
+if (is_file($globalFile)) {
+    $gh = json_decode((string)file_get_contents($globalFile), true);
+    if (!is_array($gh)) $gh = [];
+    $gh = array_values(array_filter($gh, function ($ts) use ($now) { return $ts > $now - 3600; }));
+}
+if (count($gh) >= 60) out(false, 429);
+$gh[] = $now;
+@file_put_contents($globalFile, json_encode($gh), LOCK_EX);
+
 $hits[] = $now;
 @file_put_contents($limitFile, json_encode($hits), LOCK_EX);
 
