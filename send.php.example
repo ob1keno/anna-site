@@ -1,0 +1,118 @@
+<?php
+/**
+ * Обработчик заявки с сайта anna-event.ru/site/
+ *
+ * Куда приходит заявка:
+ *   1) на почту (MAIL_TO)
+ *   2) в Telegram (TELEGRAM_TOKEN + TELEGRAM_CHAT)
+ *
+ * УСТАНОВКА
+ *   1. Скопируйте этот файл в send.php (без слова .example)
+ *   2. Впишите свои значения в блоке «НАСТРОЙКИ» ниже
+ *   3. Залейте send.php в папку site/ на хостинге (рядом с index.html)
+ *
+ * Токен бота не храните в git и не выкладывайте в GitHub Pages —
+ * файл .php работает только на PHP-хостинге, там он и должен лежать.
+ */
+
+// ============================ НАСТРОЙКИ ============================
+$MAIL_TO   = 'zayavka@anna-event.ru';          // почта, куда падают заявки
+$MAIL_FROM = 'zayavka@anna-event.ru';          // отправитель (должен быть ящиком на домене)
+$TG_TOKEN  = 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER';    // 1234567890:AAH...
+$TG_CHAT   = 'ВСТАВЬТЕ_CHAT_ID';               // например 123456789
+$TG_ON     = true;                             // false — отключить Telegram
+$LIMIT_PER_HOUR = 5;                           // сколько заявок с одного IP в час
+// ===================================================================
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+
+function out($ok, $code = 200) {
+    http_response_code($code);
+    echo json_encode(['ok' => (bool)$ok], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(false, 405);
+
+// --- ловушка для ботов: поле hp скрыто и должно быть пустым ---
+if (!empty($_POST['hp'])) out(false, 400);
+
+// --- слишком быстрая отправка (бот) ---
+$t = filter_input(INPUT_POST, 't', FILTER_VALIDATE_INT);
+if ($t && (time() * 1000 - $t) < 1500) out(false, 400);
+
+// --- данные ---
+$name    = trim((string)($_POST['name'] ?? ''));
+$phone   = trim((string)($_POST['phone'] ?? ''));
+$date    = trim((string)($_POST['date'] ?? ''));
+$format  = trim((string)($_POST['format'] ?? ''));
+$comment = trim((string)($_POST['comment'] ?? ''));
+$consent = !empty($_POST['consent']);
+
+$name    = mb_substr(strip_tags($name), 0, 100);
+$phone   = mb_substr(strip_tags($phone), 0, 40);
+$date    = mb_substr(strip_tags($date), 0, 40);
+$format  = mb_substr(strip_tags($format), 0, 60);
+$comment = mb_substr(strip_tags($comment), 0, 1000);
+
+if (mb_strlen($name) < 2) out(false, 422);
+if (strlen(preg_replace('/\D/', '', $phone)) < 10) out(false, 422);
+if (!$consent) out(false, 422);
+
+// --- лимит по IP ---
+$ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+$limitFile = sys_get_temp_dir() . '/lead_' . md5($ip) . '.json';
+$now = time();
+$hits = [];
+if (is_file($limitFile)) {
+    $hits = json_decode((string)file_get_contents($limitFile), true);
+    if (!is_array($hits)) $hits = [];
+    $hits = array_values(array_filter($hits, function ($ts) use ($now) { return $ts > $now - 3600; }));
+}
+if (count($hits) >= $LIMIT_PER_HOUR) out(false, 429);
+$hits[] = $now;
+@file_put_contents($limitFile, json_encode($hits), LOCK_EX);
+
+// --- письмо ---
+$when = date('d.m.Y H:i');
+$body = "Новая заявка с сайта anna-event.ru\n\n"
+      . "Имя: {$name}\n"
+      . "Телефон / Telegram: {$phone}\n"
+      . "Дата мероприятия: " . ($date !== '' ? $date : 'не указана') . "\n"
+      . "Формат: " . ($format !== '' ? $format : 'не указан') . "\n"
+      . "Комментарий: " . ($comment !== '' ? $comment : '—') . "\n\n"
+      . "Согласие на обработку ПДн: " . ($consent ? 'да' : 'нет') . "\n"
+      . "Дата и время: {$when}\n"
+      . "IP: {$ip}\n";
+
+$headers = "From: =?UTF-8?B?" . base64_encode('Сайт anna-event.ru') . "?= <{$MAIL_FROM}>\r\n"
+         . "Reply-To: {$MAIL_FROM}\r\n"
+         . "Content-Type: text/plain; charset=UTF-8\r\n"
+         . "MIME-Version: 1.0\r\n";
+$mailOk = @mail($MAIL_TO, '=?UTF-8?B?' . base64_encode('Заявка: ' . $name) . '?=', $body, $headers);
+
+// --- Telegram ---
+$tgOk = false;
+if ($TG_ON && $TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
+    $text = "🎉 Новая заявка с сайта\n\n"
+          . "👤 {$name}\n"
+          . "📞 {$phone}\n"
+          . "📅 " . ($date !== '' ? $date : 'дата не указана') . "\n"
+          . "🎊 " . ($format !== '' ? $format : 'формат не указан') . "\n"
+          . ($comment !== '' ? "💬 {$comment}\n" : '')
+          . "\n🕐 {$when}";
+
+    $ch = curl_init('https://api.telegram.org/bot' . $TG_TOKEN . '/sendMessage');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => ['chat_id' => $TG_CHAT, 'text' => $text, 'disable_web_page_preview' => true],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 8,
+    ]);
+    $res = curl_exec($ch);
+    curl_close($ch);
+    $tgOk = $res !== false && (json_decode((string)$res, true)['ok'] ?? false) === true;
+}
+
+out($mailOk || $tgOk);

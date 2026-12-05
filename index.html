@@ -518,6 +518,15 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 .list.is-anim .pgf-card{box-shadow:none}
 .list.is-anim .card,.list.is-anim .rc{box-shadow:none}
 .list.is-anim .thumb{opacity:0}
+
+/* форма заявки: ловушка для ботов и сообщение об ошибке */
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#lead .err{display:none;margin-top:12px;padding:12px 14px;border-radius:8px;font-size:13.5px;line-height:1.5;
+  background:rgba(228,120,100,.10);border:1px solid rgba(228,120,100,.35);color:#F0C8BC}
+#lead.is-err .err{display:block}
+#lead.is-err .ok{display:none}
+#lead.is-sent .ok{display:block}
+#lead button[disabled]{opacity:.6;cursor:progress}
 </style>
 </head>
 <body>
@@ -798,7 +807,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
         <div><span>Часы</span>Ежедневно, 10:00–21:00</div>
       </div>
     </div>
-    <form id="lead" novalidate>
+    <form id="lead" novalidate data-endpoint="/site/send.php">
       <h3>Проверить свободную дату</h3>
       <div class="note">Заполните — вернусь с ответом и сметой в течение дня</div>
       <div class="f"><label for="nm">Ваше имя</label><input id="nm" name="name" placeholder="Например, Анна" required></div>
@@ -813,17 +822,20 @@ form.sent .ok{animation:okIn .5s var(--ease)}
         </select>
       </div>
       <div class="f"><label for="cm">Комментарий</label><input id="cm" name="comment" placeholder="Число гостей, площадка, пожелания"></div>
-      <label class="consent"><input type="checkbox" required> <span>Согласен на обработку персональных данных в соответствии с <a href="#">политикой конфиденциальности</a></span></label>
+      <div class="hp" aria-hidden="true"><input type="text" name="hp" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="t" id="leadT" value="">
+      <label class="consent"><input type="checkbox" name="consent" required> <span>Согласен на обработку персональных данных в соответствии с <a href="politika.html" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label>
       <button class="btn btn-acc" type="submit">Отправить заявку</button>
       <div class="ok">Спасибо! Заявка отправлена — свяжусь в течение двух часов.</div>
+      <div class="err">Не получилось отправить. Позвоните: <a href="tel:+79117383439">+7 (911) 738-34-39</a> или напишите в <a href="https://t.me/Anna_bellezza">Telegram</a>.</div>
     </form>
   </div>
 </section>
 
 <footer>
   <div class="wrap fin">
-    <div>© 2026 Анна Змичеревская · ИП Змичеревская А. А. · ИНН 000000000000 · Санкт-Петербург</div>
-    <div><a href="#">Политика конфиденциальности</a> · <a href="#">Договор</a> · <a href="#">Оферта</a></div>
+    <div>© 2026 Анна Змичеревская · Самозанятая, налог на профессиональный доход · Санкт-Петербург</div>
+    <div><a href="politika.html">Политика конфиденциальности</a> · <a href="politika.html#consent">Согласие на обработку</a></div>
   </div>
 </footer>
 
@@ -1469,5 +1481,66 @@ html.op-on{overflow:hidden}
   setTimeout(finish, 8000);
 })();
 </script>
+
+<script>
+/* отправка заявки: PHP-обработчик -> почта + Telegram */
+(function(){
+  var f = document.getElementById('lead');
+  if (!f) return;
+  var btn = f.querySelector('button[type="submit"]');
+  var tEl = document.getElementById('leadT');
+  var ep = f.getAttribute('data-endpoint') || 'send.php';
+  var E = f.elements;
+
+  function stamp(){ if (tEl) tEl.value = String(Date.now()); }
+  function bad(el, msg){
+    f.classList.remove('is-err');
+    el.style.borderColor = 'rgba(228,120,100,.7)';
+    el.focus();
+    setTimeout(function(){ el.style.borderColor = ''; }, 2200);
+  }
+  stamp();
+
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (f.classList.contains('is-sent')) return;
+
+    var name = (E['name'].value || '').trim();
+    var phone = (E['phone'].value || '').trim();
+    if (name.length < 2){ bad(E['name']); return; }
+    if (phone.replace(/\D/g,'').length < 10){ bad(E['phone']); return; }
+    if (!E['consent'].checked){ bad(E['consent']); return; }
+
+    btn.disabled = true;
+    var was = btn.textContent;
+    btn.textContent = 'Отправляю…';
+
+    var body = new URLSearchParams();
+    ['name','phone','date','format','comment','hp','t','consent'].forEach(function(k){
+      if (E[k]) body.append(k, E[k].type === 'checkbox' ? (E[k].checked ? '1' : '') : (E[k].value || ''));
+    });
+
+    fetch(ep, { method: 'POST', body: body, headers: { 'X-Requested-With': 'fetch' } })
+      .then(function(r){ return r.json().catch(function(){ return { ok: r.ok }; }); })
+      .then(function(res){
+        if (res && res.ok){
+          f.classList.add('is-sent');
+          f.classList.remove('is-err');
+          btn.textContent = 'Отправлено';
+          f.querySelectorAll('input, select').forEach(function(i){ if (i.type !== 'hidden') i.value = (i.type === 'checkbox') ? '' : ''; });
+        } else {
+          throw new Error('fail');
+        }
+      })
+      .catch(function(){
+        f.classList.add('is-err');
+        btn.disabled = false;
+        btn.textContent = was;
+        stamp();
+      });
+  });
+})();
+</script>
+
 </body>
 </html>
