@@ -40,9 +40,9 @@ $TG_MINIMAL = false;
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-function out($ok, $code = 200) {
+function out($ok, $code = 200, array $extra = []) {
     http_response_code($code);
-    echo json_encode(['ok' => (bool)$ok], JSON_UNESCAPED_UNICODE);
+    echo json_encode(array_merge(['ok' => (bool)$ok], $extra), JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -110,6 +110,7 @@ if ($MAIL_ON && $MAIL_TO !== '') {
 
 // --- Telegram (основной канал) ---
 $tgSent = 0;
+$tgErrors = [];
 if ($TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
     if ($TG_MINIMAL) {
         $text = "🎬 Новая заявка с сайта\n\n"
@@ -141,12 +142,25 @@ if ($TG_TOKEN !== '' && strpos($TG_TOKEN, 'ВСТАВЬТЕ') === false) {
             CURLOPT_TIMEOUT => 8,
         ]);
         $res = curl_exec($ch);
+        $curlErr = curl_error($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         $data = json_decode((string)$res, true);
         if (is_array($data) && !empty($data['ok'])) {
             $tgSent++;
+        } else {
+            $tgErrors[] = [
+                'chat' => $chat,
+                'http' => $httpCode,
+                'curl' => $curlErr !== '' ? $curlErr : null,
+                'code' => is_array($data) ? ($data['error_code'] ?? null) : null,
+                'desc' => is_array($data) ? ($data['description'] ?? null) : substr((string)$res, 0, 200),
+            ];
         }
     }
 }
 
-out($mailOk || $tgSent > 0);
+if ($tgSent === 0 && !$mailOk) {
+    out(false, 200, ['tg' => $tgErrors]);
+}
+out(true);
