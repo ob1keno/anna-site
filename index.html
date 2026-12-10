@@ -493,7 +493,7 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 .pglb{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(6,6,5,.92);
   backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
 .pglb.on{display:flex;opacity:1}
-.pglb img{max-height:86vh;max-width:82vw;border-radius:10px;box-shadow:0 40px 90px rgba(0,0,0,.7);transform:scale(.95);transition:transform .3s ease}
+.pglb img{max-height:92vh;max-width:82vw;border-radius:10px;box-shadow:0 40px 90px rgba(0,0,0,.7);transform:scale(.95);transition:transform .3s ease}
 .pglb.on img{transform:scale(1)}
 .pglb button{position:absolute;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
 .pglb .x{top:22px;right:26px;width:44px;height:44px;border-radius:50%;font-size:17px}
@@ -1186,6 +1186,13 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   function openFan(fan, cards, i){
     if (fan && fan.classList.contains('pgf--rev') && allImgsEarly.length){ openList(allImgsEarly, i); return; }
     openList(cards.map(function(c){ return c.querySelector('img').src; }), i);
+  }
+  if (lbImg) {
+    lbImg.style.cursor = 'zoom-in';
+    lbImg.title = 'Открыть в полном размере';
+    lbImg.addEventListener('click', function(){
+      if (lbImg.src) window.open(lbImg.src, '_blank', 'noopener');
+    });
   }
   function close(){ lb.classList.remove('on'); if (lbVid) lbVid.pause(); }
   window.pglbClose = close;
