@@ -995,12 +995,10 @@ body.fx-on .mbar{backdrop-filter:none;background:rgba(13,12,11,.97)}
       targets.forEach(function(el){ el.classList.add('in'); });
     }
   }
-  if (document.documentElement.classList.contains('op-on')){
-    document.addEventListener('opening:done', startReveal, {once:true});
-    setTimeout(startReveal, 6000);           /* страховка */
-  } else {
-    startReveal();
-  }
+  /* ждём, пока откроется заставка: reveal-скрипт стоит в файле раньше неё,
+     поэтому проверять класс op-on бессмысленно — слушаем событие */
+  document.addEventListener('opening:done', startReveal, {once:true});
+  setTimeout(startReveal, 3500);             /* страховка */
 
   /* ---------- steps timeline ---------- */
   var steps = $('.steps');
