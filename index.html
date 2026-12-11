@@ -1586,8 +1586,8 @@ html.op-on{overflow:hidden}
   var q = new URLSearchParams(location.search);
   var THEMES = {
     none:      {name:'Без темы',   snow:0,   garland:'',        tint:''},
-    newyear:   {name:'Новый год',  snow:30, garland:'ny',      tint:'rgba(120,160,255,.06)'},
-    snow:      {name:'Только снег',snow:33, garland:'',        tint:''},
+    newyear:   {name:'Новый год',  snow:15, garland:'ny',      tint:'rgba(120,160,255,.06)'},
+    snow:      {name:'Только снег',snow:16, garland:'',        tint:''},
     garland:   {name:'Гирлянда',   snow:0,   garland:'ny',      tint:''},
     multiny:   {name:'Гирлянда цветная', snow:0, garland:'multi', tint:''},
     autumn:    {name:'Осень',      snow:0,   garland:'',        tint:'rgba(255,150,60,.10)', leaves:true},
@@ -1980,7 +1980,7 @@ html.op-on{overflow:hidden}
 
   addEventListener('resize', function(){ drawGarland(cur && cur.garland); }, {passive:true});
 
-  var start = q.get('t') || autoTheme(new Date());   /* ?t= — для проверки, иначе по дате */
+  var start = q.get('t') || autoTheme(new Date());
   apply(start);
   window.__autoTheme = autoTheme;
 })();
