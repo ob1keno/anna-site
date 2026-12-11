@@ -528,6 +528,12 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 #lead.is-err .ok{display:none}
 #lead.is-sent .ok{display:block}
 #lead button[disabled]{opacity:.6;cursor:progress}
+
+/* плавное закрытие заставки */
+.op-fade{opacity:0 !important;transition:opacity .46s ease;will-change:opacity}
+/* при включённой сезонной теме убираем дорогой backdrop-filter — иначе дёргается скролл */
+body.fx-on .hd.scrolled{backdrop-filter:none;background:rgba(13,12,11,.94)}
+body.fx-on .mbar{backdrop-filter:none;background:rgba(13,12,11,.97)}
 </style>
 </head>
 <body>
@@ -974,15 +980,26 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   tag('.cgrid > *', '', 90);
   tag('.fin > *', '', 0);
 
-  if ('IntersectionObserver' in window && !reduce){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
-      });
-    }, {rootMargin:'0px 0px -12% 0px', threshold:0.12});
-    targets.forEach(function(el){ io.observe(el); });
+  var revealStarted = false;
+  function startReveal(){
+    if (revealStarted) return;
+    revealStarted = true;
+    if ('IntersectionObserver' in window && !reduce){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, {rootMargin:'0px 0px -12% 0px', threshold:0.12});
+      targets.forEach(function(el){ io.observe(el); });
+    } else {
+      targets.forEach(function(el){ el.classList.add('in'); });
+    }
+  }
+  if (document.documentElement.classList.contains('op-on')){
+    document.addEventListener('opening:done', startReveal, {once:true});
+    setTimeout(startReveal, 6000);           /* страховка */
   } else {
-    targets.forEach(function(el){ el.classList.add('in'); });
+    startReveal();
   }
 
   /* ---------- steps timeline ---------- */
@@ -1311,7 +1328,8 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 /* ================= заставка: хлопушка -> плёнка (умная) ================= */
 html.op-on{overflow:hidden}
 .op{position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:none;background:transparent}
-.op.done{display:none !important}
+.op.done{opacity:0 !important;visibility:hidden;pointer-events:none}
+.op.done *{animation:none !important}
 
 /* лента */
 .op1-band{position:absolute;left:0;width:100%;height:50.45%;
@@ -1411,11 +1429,21 @@ html.op-on{overflow:hidden}
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
-  function finish(){
-    op.classList.add('done');
-    document.documentElement.classList.remove('op-on');
+  function finish(instant){
+    if (instant || !document.documentElement.classList.contains('op-on')){
+      op.classList.add('done');
+      document.documentElement.classList.remove('op-on');
+      document.dispatchEvent(new Event('opening:done'));
+      return;
+    }
+    op.classList.add('op-fade');
+    setTimeout(function(){
+      op.classList.add('done');
+      document.documentElement.classList.remove('op-on');
+      document.dispatchEvent(new Event('opening:done'));
+    }, 460);
   }
-  if ((seen && !q.has('replay')) || reduce || q.has('skip')){ finish(); return; }
+  if ((seen && !q.has('replay')) || reduce || q.has('skip')){ finish(true); return; }
   try { sessionStorage.setItem('op-seen','1'); } catch(e){}
   document.documentElement.classList.add('op-on');
 

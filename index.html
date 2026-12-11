@@ -528,6 +528,12 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 #lead.is-err .ok{display:none}
 #lead.is-sent .ok{display:block}
 #lead button[disabled]{opacity:.6;cursor:progress}
+
+/* плавное закрытие заставки */
+.op-fade{opacity:0 !important;transition:opacity .46s ease;will-change:opacity}
+/* при включённой сезонной теме убираем дорогой backdrop-filter — иначе дёргается скролл */
+body.fx-on .hd.scrolled{backdrop-filter:none;background:rgba(13,12,11,.94)}
+body.fx-on .mbar{backdrop-filter:none;background:rgba(13,12,11,.97)}
 </style>
 </head>
 <body>
@@ -974,15 +980,26 @@ form.sent .ok{animation:okIn .5s var(--ease)}
   tag('.cgrid > *', '', 90);
   tag('.fin > *', '', 0);
 
-  if ('IntersectionObserver' in window && !reduce){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
-      });
-    }, {rootMargin:'0px 0px -12% 0px', threshold:0.12});
-    targets.forEach(function(el){ io.observe(el); });
+  var revealStarted = false;
+  function startReveal(){
+    if (revealStarted) return;
+    revealStarted = true;
+    if ('IntersectionObserver' in window && !reduce){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, {rootMargin:'0px 0px -12% 0px', threshold:0.12});
+      targets.forEach(function(el){ io.observe(el); });
+    } else {
+      targets.forEach(function(el){ el.classList.add('in'); });
+    }
+  }
+  if (document.documentElement.classList.contains('op-on')){
+    document.addEventListener('opening:done', startReveal, {once:true});
+    setTimeout(startReveal, 6000);           /* страховка */
   } else {
-    targets.forEach(function(el){ el.classList.add('in'); });
+    startReveal();
   }
 
   /* ---------- steps timeline ---------- */
@@ -1311,7 +1328,8 @@ form.sent .ok{animation:okIn .5s var(--ease)}
 /* ================= заставка: хлопушка -> плёнка (умная) ================= */
 html.op-on{overflow:hidden}
 .op{position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:none;background:transparent}
-.op.done{display:none !important}
+.op.done{opacity:0 !important;visibility:hidden;pointer-events:none}
+.op.done *{animation:none !important}
 
 /* лента */
 .op1-band{position:absolute;left:0;width:100%;height:50.45%;
@@ -1411,11 +1429,21 @@ html.op-on{overflow:hidden}
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
-  function finish(){
-    op.classList.add('done');
-    document.documentElement.classList.remove('op-on');
+  function finish(instant){
+    if (instant || !document.documentElement.classList.contains('op-on')){
+      op.classList.add('done');
+      document.documentElement.classList.remove('op-on');
+      document.dispatchEvent(new Event('opening:done'));
+      return;
+    }
+    op.classList.add('op-fade');
+    setTimeout(function(){
+      op.classList.add('done');
+      document.documentElement.classList.remove('op-on');
+      document.dispatchEvent(new Event('opening:done'));
+    }, 460);
   }
-  if ((seen && !q.has('replay')) || reduce || q.has('skip')){ finish(); return; }
+  if ((seen && !q.has('replay')) || reduce || q.has('skip')){ finish(true); return; }
   try { sessionStorage.setItem('op-seen','1'); } catch(e){}
   document.documentElement.classList.add('op-on');
 
@@ -1619,6 +1647,7 @@ html.op-on{overflow:hidden}
 
   var cur = null, raf = null, parts = [], mode = '';
   var snowTimer = null;
+  var rampTimers = [];
   var SNOW_DELAY = 2000;   /* снег включается через 2 секунды */
 
 
@@ -1655,8 +1684,6 @@ html.op-on{overflow:hidden}
       c.lineCap = 'round';
       c.lineJoin = 'round';
       c.lineWidth = v % 3 === 0 ? 2.1 : 1.5;
-      c.shadowColor = 'rgba(255,255,255,.55)';
-      c.shadowBlur = 2;
 
       /* 6 секторов одинаковые — снежинка симметрична */
       for (var a = 0; a < 6; a++){
@@ -1757,16 +1784,30 @@ html.op-on{overflow:hidden}
     stopParticles();
     if (!count) return;
     if (innerWidth < 700) count = Math.round(count * (count <= 40 ? 0.8 : 0.55));
-    var cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    var cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease';
     fx.appendChild(cv);
     var ctx = cv.getContext('2d');
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ cv.style.opacity = 1; }); });
     function resize(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
       ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
     resize(); addEventListener('resize', resize, {passive:true});
 
     var W = function(){ return innerWidth; }, H = function(){ return innerHeight; };
     parts = [];
-    for (var i = 0; i < count; i++) parts.push(newP(kind, true));
+    var targetCount = count, spawned = 0;
+    if (kind === 'snow'){
+      /* снег набирает плотность постепенно, а не разом */
+      var ramp = setInterval(function(){
+        if (spawned >= targetCount){ clearInterval(ramp); return; }
+        spawned = Math.min(targetCount, spawned + Math.max(1, Math.round(targetCount / 14)));
+        while (parts.length < spawned) parts.push(newP('snow', true));
+      }, 110);
+      rampTimers.push(ramp);
+      parts.push(newP('snow', true)); spawned = 1;
+    } else {
+      for (var i = 0; i < count; i++) parts.push(newP(kind, true));
+    }
 
     function newP(kind, first){
       var big = Math.random();
@@ -1845,6 +1886,8 @@ html.op-on{overflow:hidden}
     raf = requestAnimationFrame(frame);
   }
   function stopParticles(){
+    rampTimers.forEach(function(r){ clearInterval(r); });
+    rampTimers = [];
     if (raf) cancelAnimationFrame(raf);
     raf = null; parts = [];
     fx.innerHTML = '';
@@ -1948,7 +1991,6 @@ html.op-on{overflow:hidden}
       el.setAttribute('fill', col);
       el.setAttribute('class', 'gb');
       el.style.animationDelay = ((i * 0.11 + shape * 0.3) % 3.6).toFixed(2) + 's';
-      el.style.filter = 'drop-shadow(0 0 ' + (rr * 2.2) + 'px ' + col + ')';
       g.appendChild(el);
 
       /* блик */
@@ -1977,6 +2019,7 @@ html.op-on{overflow:hidden}
     if (t.sun) startParticles('puff', 60);
     drawGarland(t.garland);
     document.body.style.setProperty('--fx-tint', t.tint || 'transparent');
+    document.body.classList.toggle('fx-on', theme !== 'none');
   }
 
   var tint = document.createElement('div');
@@ -1984,6 +2027,9 @@ html.op-on{overflow:hidden}
   document.body.appendChild(tint);
 
   addEventListener('resize', function(){ drawGarland(cur && cur.garland); }, {passive:true});
+
+  if (window.requestIdleCallback) requestIdleCallback(function(){ FLAKES = makeFlakes(); });
+  else setTimeout(function(){ FLAKES = makeFlakes(); }, 600);
 
   var start = q.get('t') || autoTheme(new Date());
   apply(start);
