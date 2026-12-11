@@ -1618,6 +1618,8 @@ html.op-on{overflow:hidden}
   var gar = document.createElement('div'); gar.id = 'garland'; document.body.appendChild(gar);
 
   var cur = null, raf = null, parts = [], mode = '';
+  var snowTimer = null;
+  var SNOW_DELAY = 2000;   /* снег включается через 2 секунды */
 
 
   /* ---------- спрайты снежинок: кружевные кристаллы ---------- */
@@ -1965,7 +1967,10 @@ html.op-on{overflow:hidden}
     mode = theme;
     cur = t;
     stopParticles();
-    if (t.snow) startParticles('snow', t.snow);
+    if (snowTimer){ clearTimeout(snowTimer); snowTimer = null; }
+    if (t.snow){
+      snowTimer = setTimeout(function(){ startParticles('snow', t.snow); }, SNOW_DELAY);
+    }
     if (t.leaves) startParticles('leaf', 64);
     if (t.hearts) startParticles('heart', 48);
     if (t.bats) startParticles('bat', 7);
